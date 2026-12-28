@@ -1,0 +1,261 @@
+#![targets("x86_64-linux")]
+#![total]
+
+//! C ABI bridge exporting paired `colorbuddy_base` and `colorbuddy_opt` kernels
+//! for direct LuaJIT FFI parity and ceiling benchmarks (`libcolorbuddy_rattle.so`).
+
+#[unsafe(no_mangle)]
+pub extern "C" fn colorbuddy_rattle_hex_parse_rgb_base(
+    hex: &[u8],
+    r_out: &mut [f64],
+    g_out: &mut [f64],
+    b_out: &mut [f64],
+    n: usize,
+) -> u32
+    requires {
+        (n ≤ 65536)
+        × (7 * n ≤ length hex.now)
+        × (n ≤ length r_out.old)
+        × (n ≤ length g_out.old)
+        × (n ≤ length b_out.old)
+    }
+    ensures {
+        (length r_out.new ≡ length r_out.old)
+        × (length g_out.new ≡ length g_out.old)
+        × (length b_out.new ≡ length b_out.old)
+    }
+{
+    colorbuddy_base::hex_parse_rgb_base(hex, r_out, g_out, b_out, n)
+}
+
+#[unsafe(no_mangle)]
+pub extern "C" fn colorbuddy_rattle_hex_parse_rgb_opt(
+    hex: &[u8],
+    r_out: &mut [f64],
+    g_out: &mut [f64],
+    b_out: &mut [f64],
+    n: usize,
+) -> u32
+    requires {
+        (n ≤ 65536)
+        × (7 * n ≤ length hex.now)
+        × (n ≤ length r_out.old)
+        × (n ≤ length g_out.old)
+        × (n ≤ length b_out.old)
+    }
+    ensures {
+        (length r_out.new ≡ length r_out.old)
+        × (length g_out.new ≡ length g_out.old)
+        × (length b_out.new ≡ length b_out.old)
+    }
+{
+    colorbuddy_opt::hex_parse_rgb_opt(hex, r_out, g_out, b_out, n)
+}
+
+#[unsafe(no_mangle)]
+pub extern "C" fn colorbuddy_rattle_rgb_to_hex_base(
+    r: &[f64],
+    g: &[f64],
+    b: &[f64],
+    out: &mut [u8],
+    n: usize,
+)
+    requires {
+        (n ≤ 65536)
+        × (n ≤ length r.now)
+        × (n ≤ length g.now)
+        × (n ≤ length b.now)
+        × (7 * n ≤ length out.old)
+    }
+    ensures { length out.new ≡ length out.old }
+{
+    colorbuddy_base::rgb_to_hex_base(r, g, b, out, n);
+}
+
+#[unsafe(no_mangle)]
+pub extern "C" fn colorbuddy_rattle_rgb_to_hex_opt(
+    r: &[f64],
+    g: &[f64],
+    b: &[f64],
+    out: &mut [u8],
+    n: usize,
+)
+    requires {
+        (n ≤ 65536)
+        × (n ≤ length r.now)
+        × (n ≤ length g.now)
+        × (n ≤ length b.now)
+        × (7 * n ≤ length out.old)
+    }
+    ensures { length out.new ≡ length out.old }
+{
+    colorbuddy_opt::rgb_to_hex_opt(r, g, b, out, n);
+}
+
+#[unsafe(no_mangle)]
+pub extern "C" fn colorbuddy_rattle_hsl_to_rgb_base(
+    h_in: &[f64],
+    s_in: &[f64],
+    l_in: &[f64],
+    r_out: &mut [f64],
+    g_out: &mut [f64],
+    b_out: &mut [f64],
+    n: usize,
+)
+    requires {
+        (n ≤ 65536)
+        × (n ≤ length h_in.now)
+        × (n ≤ length s_in.now)
+        × (n ≤ length l_in.now)
+        × (n ≤ length r_out.old)
+        × (n ≤ length g_out.old)
+        × (n ≤ length b_out.old)
+    }
+    ensures {
+        (length r_out.new ≡ length r_out.old)
+        × (length g_out.new ≡ length g_out.old)
+        × (length b_out.new ≡ length b_out.old)
+    }
+{
+    colorbuddy_base::hsl_to_rgb_base(h_in, s_in, l_in, r_out, g_out, b_out, n);
+}
+
+#[unsafe(no_mangle)]
+pub extern "C" fn colorbuddy_rattle_hsl_to_rgb_opt(
+    h_in: &[f64],
+    s_in: &[f64],
+    l_in: &[f64],
+    r_out: &mut [f64],
+    g_out: &mut [f64],
+    b_out: &mut [f64],
+    n: usize,
+)
+    requires {
+        (n ≤ 65536)
+        × (n ≤ length h_in.now)
+        × (n ≤ length s_in.now)
+        × (n ≤ length l_in.now)
+        × (n ≤ length r_out.old)
+        × (n ≤ length g_out.old)
+        × (n ≤ length b_out.old)
+    }
+    ensures {
+        (length r_out.new ≡ length r_out.old)
+        × (length g_out.new ≡ length g_out.old)
+        × (length b_out.new ≡ length b_out.old)
+    }
+{
+    colorbuddy_opt::hsl_to_rgb_opt(h_in, s_in, l_in, r_out, g_out, b_out, n);
+}
+
+#[unsafe(no_mangle)]
+pub extern "C" fn colorbuddy_rattle_rgb_to_hsl_base(
+    r_in: &[f64],
+    g_in: &[f64],
+    b_in: &[f64],
+    h_out: &mut [f64],
+    s_out: &mut [f64],
+    l_out: &mut [f64],
+    n: usize,
+)
+    requires {
+        (n ≤ 65536)
+        × (n ≤ length r_in.now)
+        × (n ≤ length g_in.now)
+        × (n ≤ length b_in.now)
+        × (n ≤ length h_out.old)
+        × (n ≤ length s_out.old)
+        × (n ≤ length l_out.old)
+    }
+    ensures {
+        (length h_out.new ≡ length h_out.old)
+        × (length s_out.new ≡ length s_out.old)
+        × (length l_out.new ≡ length l_out.old)
+    }
+{
+    colorbuddy_base::rgb_to_hsl_base(r_in, g_in, b_in, h_out, s_out, l_out, n);
+}
+
+#[unsafe(no_mangle)]
+pub extern "C" fn colorbuddy_rattle_rgb_to_hsl_opt(
+    r_in: &[f64],
+    g_in: &[f64],
+    b_in: &[f64],
+    h_out: &mut [f64],
+    s_out: &mut [f64],
+    l_out: &mut [f64],
+    n: usize,
+)
+    requires {
+        (n ≤ 65536)
+        × (n ≤ length r_in.now)
+        × (n ≤ length g_in.now)
+        × (n ≤ length b_in.now)
+        × (n ≤ length h_out.old)
+        × (n ≤ length s_out.old)
+        × (n ≤ length l_out.old)
+    }
+    ensures {
+        (length h_out.new ≡ length h_out.old)
+        × (length s_out.new ≡ length s_out.old)
+        × (length l_out.new ≡ length l_out.old)
+    }
+{
+    colorbuddy_opt::rgb_to_hsl_opt(r_in, g_in, b_in, h_out, s_out, l_out, n);
+}
+
+#[unsafe(no_mangle)]
+pub extern "C" fn colorbuddy_rattle_rgb_rms_average_base(
+    r1: &[f64],
+    g1: &[f64],
+    b1: &[f64],
+    r2: &[f64],
+    g2: &[f64],
+    b2: &[f64],
+    r_out: &mut [f64],
+    g_out: &mut [f64],
+    b_out: &mut [f64],
+    n: usize,
+)
+    requires {
+        (n ≤ 65536)
+        × (n ≤ length r1.now) × (n ≤ length g1.now) × (n ≤ length b1.now)
+        × (n ≤ length r2.now) × (n ≤ length g2.now) × (n ≤ length b2.now)
+        × (n ≤ length r_out.old) × (n ≤ length g_out.old) × (n ≤ length b_out.old)
+    }
+    ensures {
+        (length r_out.new ≡ length r_out.old)
+        × (length g_out.new ≡ length g_out.old)
+        × (length b_out.new ≡ length b_out.old)
+    }
+{
+    colorbuddy_base::rgb_rms_average_base(r1, g1, b1, r2, g2, b2, r_out, g_out, b_out, n);
+}
+
+#[unsafe(no_mangle)]
+pub extern "C" fn colorbuddy_rattle_rgb_rms_average_opt(
+    r1: &[f64],
+    g1: &[f64],
+    b1: &[f64],
+    r2: &[f64],
+    g2: &[f64],
+    b2: &[f64],
+    r_out: &mut [f64],
+    g_out: &mut [f64],
+    b_out: &mut [f64],
+    n: usize,
+)
+    requires {
+        (n ≤ 65536)
+        × (n ≤ length r1.now) × (n ≤ length g1.now) × (n ≤ length b1.now)
+        × (n ≤ length r2.now) × (n ≤ length g2.now) × (n ≤ length b2.now)
+        × (n ≤ length r_out.old) × (n ≤ length g_out.old) × (n ≤ length b_out.old)
+    }
+    ensures {
+        (length r_out.new ≡ length r_out.old)
+        × (length g_out.new ≡ length g_out.old)
+        × (length b_out.new ≡ length b_out.old)
+    }
+{
+    colorbuddy_opt::rgb_rms_average_opt(r1, g1, b1, r2, g2, b2, r_out, g_out, b_out, n);
+}

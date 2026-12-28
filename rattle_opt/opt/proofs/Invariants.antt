@@ -1,0 +1,123 @@
+from RattleGenerated.Prelude use ThisTarget
+mod invariants ⦃this_target : ThisTarget⦄ where
+
+from Prim.Native.Nat use ℕ
+from Rattle.colorbuddy_base.specs use hex_digit
+from Rattle.colorbuddy_opt.crate.given use
+    hex_parse_rgb_opt-given,
+    hsl_to_rgb_opt-given,
+    init_hex_byte_lut-given,
+    init_hex_nibble_lut-given,
+    rgb_rms_average_opt-given,
+    rgb_to_hex_opt-given,
+    rgb_to_hsl_opt-given
+from RattleGenerated.Prelude use cond, leb, length, ltb, ◌%◌, ◌+◌, ◌-◌, ◌/◌, ◌<◌, ◌≤◌, ◌≡◌
+from native.List use get_or
+
+abbrev pub nibble_after_digits : ℕ → ℕ → ℕ
+nibble_after_digits b d =
+  cond (leb 48 b) (cond (ltb b (48 + d)) (b - 48) 255) 255
+
+abbrev pub nibble_after_letters : ℕ → ℕ → ℕ
+nibble_after_letters b a =
+  cond (leb 48 b)
+    (cond (leb b 57) (b - 48)
+      (cond (leb 65 b)
+        (cond (ltb b (65 + a)) (b - 55)
+          (cond (leb 97 b)
+            (cond (ltb b (97 + a)) (b - 87) 255)
+            255))
+        255))
+    255
+
+abbrev pub init_hex_nibble_lut {𝓁} : init_hex_nibble_lut-given {𝓁, _}
+init_hex_nibble_lut = record {
+  fill = λ now.
+    (now.i ≤ 256)
+    × (length now.lut.old ≡ length now.args.lut.old)
+    × ((b : ℕ) → b < now.i → get_or now.lut.old b 255 ≡ 255);
+  fill-measure = λ now. 256 - now.i;
+
+  digits = λ now.
+    (now.d ≤ 10)
+    × (length now.lut.old ≡ length now.args.lut.old)
+    × ((b : ℕ) → b < 256 → get_or now.lut.old b 255 ≡ nibble_after_digits b now.d);
+  digits-measure = λ now. 10 - now.d;
+
+  letters = λ now.
+    (now.a ≤ 6)
+    × (length now.lut.old ≡ length now.args.lut.old)
+    × ((b : ℕ) → b < 256 → get_or now.lut.old b 255 ≡ nibble_after_letters b now.a);
+  letters-measure = λ now. 6 - now.a;
+}
+
+abbrev pub init_hex_byte_lut {𝓁} : init_hex_byte_lut-given {𝓁, _}
+init_hex_byte_lut = record {
+  chars = λ now.
+    (now.c ≤ 16)
+    × (length now.hex_chars ≡ 16)
+    × ((k : ℕ) → k < now.c → get_or now.hex_chars k 0 ≡ hex_digit k);
+  chars-measure = λ now. 16 - now.c;
+
+  bytes = λ now.
+    (now.v ≤ 256)
+    × (length now.hi.old ≡ length now.args.hi.old)
+    × (length now.lo.old ≡ length now.args.lo.old)
+    × ((w : ℕ) → w < now.v →
+        (get_or now.hi.old w 0 ≡ hex_digit (w / 16))
+        × (get_or now.lo.old w 0 ≡ hex_digit (w % 16)));
+  bytes-measure = λ now. 256 - now.v;
+}
+
+abbrev pub hex_parse_rgb_opt {𝓁} : hex_parse_rgb_opt-given {𝓁, _}
+hex_parse_rgb_opt = record {
+  norm = λ now.
+    (now.k ≤ 256)
+    × (length now.norm_lut ≡ 256);
+  norm-measure = λ now. 256 - now.k;
+
+  parse = λ now.
+    (now.i ≤ now.n)
+    × (length now.r_out.old ≡ length now.args.r_out.old)
+    × (length now.g_out.old ≡ length now.args.g_out.old)
+    × (length now.b_out.old ≡ length now.args.b_out.old);
+  parse-measure = λ now. now.n - now.i;
+}
+
+abbrev pub rgb_to_hex_opt {𝓁} : rgb_to_hex_opt-given {𝓁, _}
+rgb_to_hex_opt = record {
+  fmt = λ now.
+    (now.i ≤ now.n)
+    × (length now.out.old ≡ length now.args.out.old);
+  fmt-measure = λ now. now.n - now.i;
+}
+
+abbrev pub hsl_to_rgb_opt {𝓁} : hsl_to_rgb_opt-given {𝓁, _}
+hsl_to_rgb_opt = record {
+  conv = λ now.
+    (now.i ≤ now.n)
+    × (length now.r_out.old ≡ length now.args.r_out.old)
+    × (length now.g_out.old ≡ length now.args.g_out.old)
+    × (length now.b_out.old ≡ length now.args.b_out.old);
+  conv-measure = λ now. now.n - now.i;
+}
+
+abbrev pub rgb_to_hsl_opt {𝓁} : rgb_to_hsl_opt-given {𝓁, _}
+rgb_to_hsl_opt = record {
+  conv = λ now.
+    (now.i ≤ now.n)
+    × (length now.h_out.old ≡ length now.args.h_out.old)
+    × (length now.s_out.old ≡ length now.args.s_out.old)
+    × (length now.l_out.old ≡ length now.args.l_out.old);
+  conv-measure = λ now. now.n - now.i;
+}
+
+abbrev pub rgb_rms_average_opt {𝓁} : rgb_rms_average_opt-given {𝓁, _}
+rgb_rms_average_opt = record {
+  rms = λ now.
+    (now.i ≤ now.n)
+    × (length now.r_out.old ≡ length now.args.r_out.old)
+    × (length now.g_out.old ≡ length now.args.g_out.old)
+    × (length now.b_out.old ≡ length now.args.b_out.old);
+  rms-measure = λ now. now.n - now.i;
+}

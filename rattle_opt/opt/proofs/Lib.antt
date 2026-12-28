@@ -1,0 +1,35 @@
+from RattleGenerated.Prelude use ThisTarget
+mod proofs ⦃this_target : ThisTarget⦄ where
+
+from Prim.Native.Nat use bit_and, ℕ, ◌%◌, ◌/◌, ◌<◌, ◌^◌
+from Rattle.colorbuddy_opt.crate.needs use init_hex_byte_lut-bytes-preserved-goal
+from Rattle.core.specs.Lemmas.Auto use auto
+from Rattle.dsp_core.specs.Lemmas.Canon use canon
+from native.Bits use bit_and-two-pow-sub-one, bit_laws, digit_laws
+from native.List use elements, get_elem?-eq-get_or, lengths
+from std.Logic use inl, inr, ◌⊎◌
+from std.Path use refl, ◌≡◌
+
+pub ruleset default_tactic = (auto, elements, lengths, canon, bit_laws, digit_laws)
+
+pub init_hex_byte_lut-bytes-preserved {𝓁} : init_hex_byte_lut-bytes-preserved-goal {𝓁}
+init_hex_byte_lut-bytes-preserved known =
+  let h_and : bit_and known.bytes.v 15 ≡ known.bytes.v % 16 =
+        bit_and-two-pow-sub-one 4 known.bytes.v in
+  let h_hi = known.chars.invariant.2 (known.bytes.v / 16) omega in
+  let h_lo = known.chars.invariant.2 (known.bytes.v % 16) omega in
+  ( omega
+  , grind (lengths)
+  , grind (lengths)
+  , λ w hw.
+      let cases : (w < known.bytes.v) ⊎ (w ≡ known.bytes.v) = omega in
+      elim cases
+        [ inl lt ↦
+            let prev = known.bytes.invariant.3 w lt in
+            (grind (elements, prev.0), grind (elements, prev.1))
+        | inr eq ↦
+            ( grind (elements, h_hi, get_elem?-eq-get_or)
+            , grind (elements, h_and, h_lo, get_elem?-eq-get_or)
+            )
+        ]
+  )

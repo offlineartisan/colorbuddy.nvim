@@ -1,0 +1,67 @@
+from Prim.Native.Nat use suc, zero
+from RattleGenerated.Prelude use
+    Bool, List, cond, false, leb, ltb, true, ℕ, ◌%◌, ◌*◌, ◌+◌, ◌-◌, ◌/◌, ◌<◌, ◌≤◌, ◌≡◌
+from RattleIeee.Bits use of_bits
+from RattleIeee.Compare use lt, le
+from RattleIeee.Float use Float, binary64, canonicalize
+from RattleIeee.Arithmetic use add, div, mul, sub
+
+-- Exact ASCII hex nibble decoder specification:
+-- '0'..'9' (48..57)  -> 0..9
+-- 'A'..'F' (65..70)  -> 10..15
+-- 'a'..'f' (97..102) -> 10..15
+-- otherwise          -> 255 (invalid sentinel)
+abbrev pub hex_nibble : ℕ → ℕ
+hex_nibble b =
+    cond (leb 48 b)
+        (cond (leb b 57) (b - 48)
+            (cond (leb 65 b)
+                (cond (leb b 70) (b - 55)
+                    (cond (leb 97 b)
+                        (cond (leb b 102) (b - 87) 255)
+                        255))
+                255))
+        255
+
+-- Exact lowercase ASCII hex digit encoder for a nibble d < 16:
+-- 0..9   -> '0'..'9' (48..57)
+-- 10..15 -> 'a'..'f' (97..102)
+abbrev pub hex_digit : ℕ → ℕ
+hex_digit d = cond (ltb d 10) (48 + d) (87 + d)
+
+-- IEEE-754 binary64 constants used by colorbuddy.nvim
+abbrev pub f64_zero : Float
+f64_zero = of_bits binary64 0
+
+abbrev pub f64_one : Float
+f64_one = of_bits binary64 4607182418800017408
+
+abbrev pub f64_half : Float
+f64_half = of_bits binary64 4602678819172646912
+
+abbrev pub f64_six : Float
+f64_six = of_bits binary64 4618441417868443648
+
+abbrev pub f64_one_sixth : Float
+f64_one_sixth = of_bits binary64 4595172819793696085
+
+abbrev pub f64_two_thirds : Float
+f64_two_thirds = of_bits binary64 4604180019048437077
+
+-- Exact IEEE-754 binary64 specification of `hue_to_rgb(p, q, hue)` from
+-- `lua/colorbuddy/data/rgb.lua` and `lua/colorbuddy/util.lua`.
+abbrev pub wrap_hue : Float → Float
+wrap_hue hue =
+    let h1 = cond (lt hue f64_zero) (add binary64 hue f64_one) hue in
+    cond (lt f64_one h1) (sub binary64 h1 f64_one) h1
+
+abbrev pub hue_to_rgb_spec : Float → Float → Float → Float
+hue_to_rgb_spec p q hue =
+    let h = wrap_hue hue in
+    cond (lt h f64_one_sixth)
+        (add binary64 p (mul binary64 (mul binary64 (sub binary64 q p) h) f64_six))
+        (cond (lt h f64_half)
+            (canonicalize q)
+            (cond (lt h f64_two_thirds)
+                (add binary64 p (mul binary64 (mul binary64 (sub binary64 q p) (sub binary64 f64_two_thirds h)) f64_six))
+                (canonicalize p)))

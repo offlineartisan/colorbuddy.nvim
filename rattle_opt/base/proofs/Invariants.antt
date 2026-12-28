@@ -1,0 +1,59 @@
+from RattleGenerated.Prelude use ThisTarget
+mod invariants ⦃this_target : ThisTarget⦄ where
+
+from Prim.Native.Nat use ℕ
+from Rattle.colorbuddy_base.crate.given use
+    hex_parse_rgb_base-given,
+    hsl_to_rgb_base-given,
+    rgb_rms_average_base-given,
+    rgb_to_hex_base-given,
+    rgb_to_hsl_base-given
+from RattleGenerated.Prelude use length, ◌-◌, ◌≤◌, ◌≡◌
+
+abbrev pub hex_parse_rgb_base {𝓁} : hex_parse_rgb_base-given {𝓁, _}
+hex_parse_rgb_base = record {
+  loop-i = λ now.
+    (now.i ≤ now.n)
+    × (length now.r_out.old ≡ length now.args.r_out.old)
+    × (length now.g_out.old ≡ length now.args.g_out.old)
+    × (length now.b_out.old ≡ length now.args.b_out.old);
+  loop-i-measure = λ now. now.n - now.i;
+}
+
+abbrev pub rgb_to_hex_base {𝓁} : rgb_to_hex_base-given {𝓁, _}
+rgb_to_hex_base = record {
+  loop-i = λ now.
+    (now.i ≤ now.n)
+    × (length now.out.old ≡ length now.args.out.old);
+  loop-i-measure = λ now. now.n - now.i;
+}
+
+abbrev pub hsl_to_rgb_base {𝓁} : hsl_to_rgb_base-given {𝓁, _}
+hsl_to_rgb_base = record {
+  loop-i = λ now.
+    (now.i ≤ now.n)
+    × (length now.r_out.old ≡ length now.args.r_out.old)
+    × (length now.g_out.old ≡ length now.args.g_out.old)
+    × (length now.b_out.old ≡ length now.args.b_out.old);
+  loop-i-measure = λ now. now.n - now.i;
+}
+
+abbrev pub rgb_to_hsl_base {𝓁} : rgb_to_hsl_base-given {𝓁, _}
+rgb_to_hsl_base = record {
+  loop-i = λ now.
+    (now.i ≤ now.n)
+    × (length now.h_out.old ≡ length now.args.h_out.old)
+    × (length now.s_out.old ≡ length now.args.s_out.old)
+    × (length now.l_out.old ≡ length now.args.l_out.old);
+  loop-i-measure = λ now. now.n - now.i;
+}
+
+abbrev pub rgb_rms_average_base {𝓁} : rgb_rms_average_base-given {𝓁, _}
+rgb_rms_average_base = record {
+  loop-i = λ now.
+    (now.i ≤ now.n)
+    × (length now.r_out.old ≡ length now.args.r_out.old)
+    × (length now.g_out.old ≡ length now.args.g_out.old)
+    × (length now.b_out.old ≡ length now.args.b_out.old);
+  loop-i-measure = λ now. now.n - now.i;
+}
